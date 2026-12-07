@@ -27,7 +27,7 @@
     </div>
 
     {{-- Sidebar --}}
-    <aside id="mobile-sidebar" class="hidden lg:flex lg:w-64 lg:shrink-0 flex-col justify-between text-white px-5 lg:pr-0 py-6">
+    <aside id="mobile-sidebar" class="hidden lg:flex lg:w-64 lg:shrink-0 lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto flex-col justify-between text-white px-5 lg:pr-0 py-6">
         <div>
             {{-- Brand --}}
             <a href="{{ route('home') }}" class="hidden lg:flex items-center gap-3 px-3 mb-10">
