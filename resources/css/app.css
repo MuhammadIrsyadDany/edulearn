@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --color-edu-purple: #4B399E;
+    --color-edu-purple-dark: #3B2B85;
+    --color-edu-orange: #F37037;
+    --color-edu-orange-hover: #E05C24;
+}
+
+.edu-nav-active {
+    background-color: #ffffff;
+    color: #F37037;
+    border-radius: 9999px 0 0 9999px;
+    position: relative;
+}
+
+@media (min-width: 1024px) {
+    .edu-nav-active::before,
+    .edu-nav-active::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        width: 20px;
+        height: 20px;
+        pointer-events: none;
+    }
+
+    .edu-nav-active::before {
+        top: -20px;
+        background: radial-gradient(circle at 0 0, transparent 20px, #ffffff 20.5px);
+    }
+
+    .edu-nav-active::after {
+        bottom: -20px;
+        background: radial-gradient(circle at 0 100%, transparent 20px, #ffffff 20.5px);
+    }
+}
