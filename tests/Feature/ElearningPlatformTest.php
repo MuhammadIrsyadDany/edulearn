@@ -32,6 +32,10 @@ class ElearningPlatformTest extends TestCase
         $this->actingAs($student)
             ->get('/courses')
             ->assertOk();
+
+        // Demo login endpoint is disabled outside local environment
+        auth()->logout();
+        $this->post('/demo-login/admin')->assertNotFound();
     }
 
     public function test_admin_can_create_update_and_delete_course_and_student_only_sees_published(): void
@@ -126,6 +130,18 @@ class ElearningPlatformTest extends TestCase
             ->assertJsonPath('video_status', Lesson::VIDEO_READY);
 
         $reordered[0]->refresh();
+        Storage::disk('local')->assertExists($reordered[0]->video_path);
+
+        // Invalid upload on an already-ready lesson must preserve existing ready video
+        $this->actingAs($admin)
+            ->postJson("/admin/courses/{$course->id}/lessons/{$reordered[0]->id}/video", [
+                'video' => $badFile,
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('video_status', Lesson::VIDEO_READY);
+
+        $reordered[0]->refresh();
+        $this->assertEquals(Lesson::VIDEO_READY, $reordered[0]->video_status);
         Storage::disk('local')->assertExists($reordered[0]->video_path);
     }
 

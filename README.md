@@ -9,7 +9,7 @@ Aplikasi E-Learning sederhana berbasis **Laravel 12** dengan pemisahan area **Ad
 | Teknologi | Alasan Pemilihan |
 | :--- | :--- |
 | **PHP 8.2 & Laravel 12** | Sesuai ketentuan Track A; menyediakan struktur MVC yang rapi, Eloquent ORM, middleware autentikasi/otorisasi bawaan, serta manajemen storage privat yang aman. |
-| **SQLite (default) / MySQL-ready** | Menggunakan SQLite secara default agar proyek langsung siap didemonstrasikan tanpa setup server database terpisah. Skema migrasi 100% kompatibel dengan MySQL. |
+| **MySQL (MariaDB)** | Sesuai ketentuan Track A untuk penyimpanan relasional yang terstruktur (skema migrasi portabel dan telah diuji pada MySQL/MariaDB). |
 | **Blade Templates** | Ringan, terintegrasi langsung dengan Laravel, serta menjaga arsitektur tetap sederhana dan mudah dipahami tanpa kompleksitas SPA terpisah. |
 | **Tailwind CSS v4 (via Vite)** | Mempercepat pembangunan UI yang konsisten, modern, dan responsif (palet Indigo `#4B399E` & Coral Orange `#F37037`). |
 | **Vanilla JS (`XMLHttpRequest`)** | Mendukung upload video asynchronous (`multipart/form-data`) dengan event `upload.onprogress` sehingga progress bar persentase tampil real-time di sisi browser. |
@@ -43,7 +43,8 @@ Aplikasi E-Learning sederhana berbasis **Laravel 12** dengan pemisahan area **Ad
 ## Requirement, Instalasi & Cara Menjalankan
 
 ### Prasyarat
-- PHP >= 8.2 (dengan ekstensi `pdo_sqlite` / `pdo_mysql`, `fileinfo`, `mbstring`, `openssl`)
+- PHP >= 8.2 (dengan ekstensi `pdo_mysql`, `fileinfo`, `mbstring`, `openssl`)
+- MySQL / MariaDB (misal melalui XAMPP)
 - Composer
 - Node.js & npm (untuk build asset Vite)
 
@@ -57,11 +58,12 @@ cd edulearn
 composer install
 npm install
 
-# 3. Salin file konfigurasi (jika belum ada) dan generate app key
+# 3. Salin file konfigurasi dan generate app key
 cp .env.example .env
 php artisan key:generate
 
-# 4. Jalankan migrasi & seeder (membuat akun demo + 3 course + sample video)
+# 4. Buat database MySQL (contoh: edulearn) lalu sesuaikan .env jika perlu,
+#    kemudian jalankan migrasi & seeder (membuat akun demo + 3 course + sample video)
 php artisan migrate --seed
 
 # 5. Build asset frontend
@@ -84,14 +86,17 @@ Buka browser dan akses: `http://127.0.0.1:8000`
 | **Admin (Hasna Nabila)** | `admin@edulearn.test` | `password` |
 | **Student (Muhammad Irsyad Dany)** | `student@edulearn.test` | `password` |
 
+> **Catatan Keamanan Demo Login:** Endpoint cepat `POST /demo-login/{role}` hanya aktif pada environment `local` (`app()->environment('local')`) untuk mempermudah pengujian demo dan otomatis mengembalikan `404` pada environment non-local.
+
 ---
 
 ## Asumsi & Daftar Keterbatasan
 
-1. **Penyimpanan Video Lokal:** Video disimpan di `storage/app/private/videos` tanpa object storage (S3) atau transcoding/HLS (FFmpeg), sesuai batasan teknis assessment.
-2. **Validasi Format Video:** Mendukung format video yang umum diputar langsung oleh browser modern (`MP4`, `WebM`, `MOV`) dengan batas maksimal ukuran 100 MB per file.
-3. **Enrollment Sederhana:** Seluruh course berstatus `published` otomatis dapat diakses oleh Student yang sudah login tanpa alur pembayaran/enrollment terpisah.
-4. **Pengurutan Lesson:** Menggunakan tombol naik/turun (`↑` / `↓`) pada daftar lesson (endpoint `reorder` juga mendukung array `lesson_ids` jika ingin dikembangkan ke drag-and-drop).
+1. **Penyimpanan Video Lokal Tanpa Queue/Transcoding:** Video disimpan langsung di `storage/app/private/videos` tanpa Queue Worker, FFmpeg, transcoding, HLS, atau object storage (S3), sesuai batasan teknis assessment.
+2. **Status `uploading` Bersifat Sinkron Per Request:** Status `uploading` terlihat secara real-time di sisi browser via XHR progress bar dan tercatat selama request upload berjalan di server; belum ada background job queue terpisah.
+3. **Batas Ukuran Upload Bergantung `php.ini`:** Aplikasi memvalidasi maksimal 100 MB, namun batas aktual tetap mengikuti `upload_max_filesize` dan `post_max_size` pada konfigurasi PHP server.
+4. **Pengurutan Lesson:** Menggunakan tombol naik/turun (`↑` / `↓`) pada daftar lesson (endpoint `reorder` sudah mendukung array `lesson_ids`, namun UI *drag-and-drop* belum diimplementasikan).
+5. **Enrollment Sederhana:** Seluruh course berstatus `published` otomatis dapat diakses oleh Student yang sudah login tanpa alur pendaftaran/pembayaran terpisah.
 
 ---
 

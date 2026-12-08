@@ -138,6 +138,8 @@ class LessonController extends Controller
     {
         $this->ensureBelongsToCourse($course, $lesson);
 
+        $hasExistingReadyVideo = $lesson->isVideoReady();
+
         $validator = Validator::make($request->all(), [
             'video' => [
                 'required',
@@ -153,23 +155,28 @@ class LessonController extends Controller
 
         if ($validator->fails()) {
             $errorMsg = $validator->errors()->first('video');
-            $lesson->update([
-                'video_status' => Lesson::VIDEO_FAILED,
-                'video_error' => $errorMsg,
-            ]);
+
+            if (! $hasExistingReadyVideo) {
+                $lesson->update([
+                    'video_status' => Lesson::VIDEO_FAILED,
+                    'video_error' => $errorMsg,
+                ]);
+            }
 
             return response()->json([
                 'message' => $errorMsg,
-                'video_status' => $lesson->video_status,
+                'video_status' => $hasExistingReadyVideo ? Lesson::VIDEO_READY : Lesson::VIDEO_FAILED,
             ], 422);
         }
 
         $oldPath = $lesson->video_path;
 
-        $lesson->update([
-            'video_status' => Lesson::VIDEO_UPLOADING,
-            'video_error' => null,
-        ]);
+        if (! $hasExistingReadyVideo) {
+            $lesson->update([
+                'video_status' => Lesson::VIDEO_UPLOADING,
+                'video_error' => null,
+            ]);
+        }
 
         try {
             $file = $request->file('video');
@@ -207,14 +214,16 @@ class LessonController extends Controller
                 'stream_url' => route('lessons.video', $lesson),
             ]);
         } catch (Throwable $e) {
-            $lesson->update([
-                'video_status' => Lesson::VIDEO_FAILED,
-                'video_error' => $e->getMessage(),
-            ]);
+            if (! $hasExistingReadyVideo) {
+                $lesson->update([
+                    'video_status' => Lesson::VIDEO_FAILED,
+                    'video_error' => $e->getMessage(),
+                ]);
+            }
 
             return response()->json([
                 'message' => 'Upload gagal: '.$e->getMessage(),
-                'video_status' => Lesson::VIDEO_FAILED,
+                'video_status' => $hasExistingReadyVideo ? Lesson::VIDEO_READY : Lesson::VIDEO_FAILED,
             ], 500);
         }
     }

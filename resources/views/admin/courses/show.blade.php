@@ -286,11 +286,14 @@ function uploadLessonVideo(input, lessonId, uploadUrl) {
             bar.classList.remove('bg-[#F37037]');
             bar.classList.add('bg-rose-500');
             statusText.textContent = data.message || 'Upload gagal.';
+            const keptReady = data.video_status === 'ready';
             if (badge) {
-                badge.textContent = 'Video: failed';
-                badge.className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700';
+                badge.textContent = keptReady ? 'Video: ready' : 'Video: failed';
+                badge.className = keptReady
+                    ? 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700'
+                    : 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700';
             }
-            if (meta) {
+            if (meta && !keptReady) {
                 meta.innerHTML = `<span class="text-rose-600 font-medium">${data.message || 'Gagal mengunggah video.'}</span>`;
             }
         }

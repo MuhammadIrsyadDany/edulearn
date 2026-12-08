@@ -39,6 +39,10 @@ class AuthController extends Controller
 
     public function demoLogin(Request $request, string $role): RedirectResponse
     {
+        if (! app()->environment('local')) {
+            abort(404);
+        }
+
         $email = match ($role) {
             User::ROLE_ADMIN => 'admin@edulearn.test',
             User::ROLE_STUDENT => 'student@edulearn.test',
