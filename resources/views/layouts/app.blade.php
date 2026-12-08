@@ -16,7 +16,7 @@
     {{-- Mobile Header --}}
     <div class="flex items-center justify-between px-5 py-4 lg:hidden text-white">
         <a href="{{ route('home') }}" class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-bold text-lg">E</span>
+            <span class="w-9 h-9 rounded-xl bg-[#F37037] text-white flex items-center justify-center font-bold text-lg shadow-sm">E</span>
             <span class="font-bold text-lg tracking-tight">EduLearn</span>
         </a>
         <button type="button" onclick="document.getElementById('mobile-sidebar').classList.toggle('hidden')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition">
@@ -31,7 +31,7 @@
         <div>
             {{-- Brand --}}
             <a href="{{ route('home') }}" class="hidden lg:flex items-center gap-3 px-3 mb-10">
-                <span class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center font-extrabold text-xl shadow-sm">E</span>
+                <span class="w-10 h-10 rounded-xl bg-[#F37037] text-white flex items-center justify-center font-extrabold text-xl shadow-sm">E</span>
                 <div>
                     <span class="font-bold text-xl tracking-tight block leading-none">EduLearn</span>
                     <span class="text-[11px] text-white/60 font-medium">E-Learning Platform</span>
